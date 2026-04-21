@@ -1,0 +1,42 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --primary: #2AC3BE;
+  --primary-dark: #1A9E9A;
+  --primary-light: #7DD8D5;
+  --expense: #F5A572;
+  --income: #2AC3BE;
+  --card-blue: #4B7BE5;
+  --card-purple: #9B6DD5;
+  --background: #FFFFFF;
+  --surface: #F5F5F5;
+  --text: #333333;
+}
+
+body {
+  color: var(--text);
+  background: var(--background);
+}
+
+@layer components {
+  .btn-primary {
+    @apply bg-[#2AC3BE] hover:bg-[#1A9E9A] text-white font-bold py-3 px-4 rounded-2xl transition-all active:scale-95;
+  }
+  
+  .card-base {
+    @apply bg-white rounded-[28px] shadow-sm border border-gray-100;
+  }
+}
+
+/* Hide scrollbar for Chrome, Safari and Opera */
+.scrollbar-hide::-webkit-scrollbar {
+  display: none;
+}
+
+/* Hide scrollbar for IE, Edge and Firefox */
+.scrollbar-hide {
+  -ms-overflow-style: none;  /* IE and Edge */
+  scrollbar-width: none;  /* Firefox */
+}

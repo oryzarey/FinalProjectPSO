@@ -1,0 +1,79 @@
+// FinalProjectPSO/server/prisma/schema.prisma
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String        @id @default(uuid())
+  email        String        @unique
+  username     String
+  password     String
+  totalBalance Float         @default(0)
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+  accounts     Account[]
+  budgets      Budget[]
+  transactions Transaction[]
+}
+
+model Account {
+  id        String   @id @default(uuid())
+  userId    String
+  name      String
+  type      String   // 'Bank', 'E-Wallet', 'Cash'
+  balance   Float    @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user                  User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  transactions          Transaction[] @relation("SourceAccount")
+  transferTransactions Transaction[] @relation("DestinationAccount")
+}
+
+model Category {
+  id           String        @id @default(uuid())
+  name         String
+  type         String        // 'expense' or 'income'
+  createdAt    DateTime      @default(now())
+  transactions Transaction[]
+  budgets      Budget[]
+}
+
+model Transaction {
+  id                   String   @id @default(uuid())
+  userId               String
+  accountId            String
+  destinationAccountId String?
+  categoryId           String
+  type                 String   // 'expense', 'income', 'transfer'
+  amount               Float
+  date                 DateTime
+  description          String?
+  createdAt            DateTime @default(now())
+
+  user               User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  account            Account  @relation("SourceAccount", fields: [accountId], references: [id], onDelete: Cascade)
+  destinationAccount Account? @relation("DestinationAccount", fields: [destinationAccountId], references: [id])
+  category           Category @relation(fields: [categoryId], references: [id])
+}
+
+model Budget {
+  id         String   @id @default(uuid())
+  userId     String
+  categoryId String?
+  title      String
+  amount     Float
+  period     String   // 'daily', 'weekly', 'monthly'
+  startDate  DateTime
+  endDate    DateTime
+  createdAt  DateTime @default(now())
+
+  user     User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  category Category? @relation(fields: [categoryId], references: [id])
+}
